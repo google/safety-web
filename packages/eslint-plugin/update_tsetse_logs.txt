@@ -1,11 +1,11 @@
-Most recent run of update_tsetse.sh: Fri Jul  5 08:54:26 AM UTC 2024
+Most recent run of update_tsetse.sh: Fri Jan  9 03:33:03 PM UTC 2026
 ---
 Most recent tsetse commit (from https://github.com/google/tsec.git):
-commit bc0317c711b2d9afe008b4ecb21e85759232a7f0
-Author: ISE Hardening <noreply@google.com>
-Date:   Tue Jun 4 11:04:23 2024 -0700
+commit 87c6016018d7b942a75e1c7a9895481c4fd621e5
+Author: Guillaume Weghsteen <gweg@google.com>
+Date:   Fri Jan 9 07:31:12 2026 -0800
 
-    No public description
+    Expose the confidence threshold parameter to configure the tsetse checker.
     
-    PiperOrigin-RevId: 640214558
-    Change-Id: I67a9523e9bd8e3d98a6c7f296e281ffc62009adb
+    PiperOrigin-RevId: 854187232
+    Change-Id: I9b5aa1142cd1787b8be934e1a941c9825d1de265

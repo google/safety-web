@@ -28,6 +28,11 @@ const multiPackageRepository = Volume.fromJSON({
   "name": "foo",
   "version": "0.0.1"
 }`,
+  '/repository_root/packages/boo/package.json': `{
+  "name": "boo",
+  "private": true,
+  "version": "0.0.1"
+}`,
   '/repository_root/packages/bar/package.json': `{
   "name": "bar",
   "version": "0.0.1"
@@ -41,13 +46,31 @@ const multiPackageRepository = Volume.fromJSON({
 describe('repository', () => {
   it('finds nested packages under the root directory that are not private', async () => {
     testOnlyMockFs(multiPackageRepository as unknown as typeof fs);
-    const packages = await crawl('/repository_root');
+    const packages = await crawl(
+      '/repository_root',
+      /* processPrivatePackages */ false,
+    );
     const relativPaths = [...packages].map((p) => p.relativePath);
     // "./" is a private package so it's not expected here.
     expect(relativPaths).to.have.members([
       'packages/foo',
       'packages/bar',
       'packages/utils/baz',
+    ]);
+  });
+  it('finds nested packages under the root directory that are private', async () => {
+    testOnlyMockFs(multiPackageRepository as unknown as typeof fs);
+    const packages = await crawl(
+      '/repository_root',
+      /* processPrivatePackages */ true,
+    );
+    const relativPaths = [...packages].map((p) => p.relativePath);
+    expect(relativPaths).to.have.members([
+      '.',
+      'packages/utils/baz',
+      'packages/bar',
+      'packages/boo',
+      'packages/foo',
     ]);
   });
 });

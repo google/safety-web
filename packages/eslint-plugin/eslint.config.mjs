@@ -35,4 +35,11 @@ export default tseslint.config(
     ],
   },
   eslintPluginPrettierRecommended,
+  {
+  ignores: [
+      '**/.wireit/**', // Ignores directories named .wireit and their contents
+      '**/*.wireit.*',  // Ignores files like .something.wireit.js, etc.
+      'src/vendors/**', // Ignores the vendored code. Lint errors are not actionable anyway
+    ],
+  }
 );

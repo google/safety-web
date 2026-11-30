@@ -13,4 +13,7 @@ packages/test-helpers/expect-violations/bin/*
 packages/tests/*/lib/*
 packages/types/*.js
 packages/types/*.js.map
+safety-web.log
 .wireit
+*.tsbuildinfo
+.yarnrc.yml

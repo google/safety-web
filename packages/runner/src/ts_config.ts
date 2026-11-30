@@ -22,7 +22,6 @@ export function generateTSConfig(): object {
       allowJs: true,
       checkJs: true,
     },
-    include: ['**/*.js', '**/*.ts'],
     exclude: ['node_modules/'],
   };
 }

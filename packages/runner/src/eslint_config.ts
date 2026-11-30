@@ -67,7 +67,10 @@ export function generateESLintOptions(
     allowInlineConfig: true,
     cache: false,
     errorOnUnmatchedPattern: false,
-    ignore: false, // Maybe generate a list of files to ignore (e.g. node_modules, eslint.config.js, ...)
+    ignore: true,
+    // TODO: Maybe generate a more comprehensive, list of files to ignore (eslint.config.js, ...)
+    // For now, this is expanded as needed, but it could also be made configurable.
+    ignorePatterns: ['**/node_modules', '**/.next/'],
     overrideConfigFile: true, // Ignore an existing config file if it exists.
     stats: false,
     warnIgnored: true,

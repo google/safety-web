@@ -12,7 +12,7 @@ easier to scan a project that is not yet setup with ESLint. It:
 Using the latest release:
 
 ```bash
-npm exec @safety-web/runner run --rootDir path/to/repository_to_scan
+npm exec @safety-web/runner run -- --rootDir path/to/repository_to_scan
 ```
 
 Using a locally built version:

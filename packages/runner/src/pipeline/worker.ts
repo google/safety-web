@@ -34,8 +34,15 @@ export interface WorkerError {
 }
 
 export async function workerMain(rootDir: string) {
-  const summaries = await run(rootDir);
-  postToParent({type: 'success', summaries, rootDir});
+  const safetyWebSummary = await run(
+    rootDir,
+    /* processPrivatePackages */ false,
+  );
+  postToParent({
+    type: 'success',
+    summaries: new Set(safetyWebSummary.packageSummaries),
+    rootDir,
+  });
 }
 
 // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access

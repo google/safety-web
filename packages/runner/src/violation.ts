@@ -12,7 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-import {ConfidenceLevel, ExemptionType, Violation} from '@safety-web/types';
+import {ExemptionType, Violation} from '@safety-web/types';
 import {ESLint, Linter} from 'eslint';
 import * as path from 'node:path';
 
@@ -38,14 +38,26 @@ export function createViolations(
   return allViolations;
 }
 
+// Keep in sync with packages/eslint-plugin/src/tsetse_compat.ts
+const SAFETY_WEB_MESSAGE_FORMAT =
+  /\[(?<ruleName>[a-z-]*)\]\s(?<message>.*)\s-\sconfidence:\s(?<confidence>.*)/;
+
 export function createViolation(
   lintMessage: Linter.LintMessage | Linter.SuppressedLintMessage,
   filePath: string,
 ): Violation {
+  let ruleName: string = 'unknown-rule';
+  // let message: string = 'could node parse tsetse message';
+  let confidence = 'UNKNOWN';
+  const match = lintMessage.message.match(SAFETY_WEB_MESSAGE_FORMAT);
+  if (match) {
+    ruleName = match.groups?.ruleName || ruleName;
+    // message = match.groups?.tsetseMessage || 'could node parse tsetse message';
+    confidence = match.groups?.confidence || confidence;
+  }
   const violation: Violation = {
-    ruleId: lintMessage.ruleId || 'UNKNOWN_RULE_ID',
-    confidence: ConfidenceLevel.VIOLATION, // TODO populate from the LintMessage
-    category: 'TODO',
+    ruleId: `${lintMessage.ruleId || 'UNKNOWN_RULE_ID'}/${ruleName}`,
+    confidence,
     location: {
       filePath: filePath,
       line: lintMessage.line,

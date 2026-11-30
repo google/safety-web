@@ -12,7 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-import {ConfidenceLevel, Violation} from '@safety-web/types';
+import {Violation} from '@safety-web/types';
 import {Repository} from '../src/repository.js';
 import {expect} from 'chai';
 import {createSummaries} from '../src/summary.js';
@@ -38,7 +38,7 @@ describe('createSummaries', () => {
     {
       category: 'unknown',
       ruleId: 'unknown',
-      confidence: ConfidenceLevel.VIOLATION,
+      confidence: 'VIOLATION',
       location: {
         filePath: 'packages/foo/src/index.js',
         line: 32,
@@ -77,7 +77,5 @@ describe('createSummaries', () => {
     expect(fooSummary.packageName).to.equal('foo');
     expect(fooSummary.packagePath).to.equal('packages/foo');
     expect(fooSummary.packageVersion).to.equal('0.0.1');
-    expect(fooSummary.repository?.url).to.equal('https://github.com/foo/bar');
-    expect(fooSummary.repository?.commitId).to.equal('abcdef');
   });
 });

@@ -18,13 +18,18 @@ package safety_web;
 
 // Safety-web summary-related messages
 
+message SafetyWebSummary {
+  repeated PackageSummary package_summaries = 1;
+  optional ExtraInformation extra_information = 2;
+}
+
 // Summary is tied to a package, not a repo.
 message PackageSummary {
-  string summaryVersion = 1;  // Version of the summary format definition
-  string packageName = 2;
-  string packageVersion = 3;
-  string packagePath = 4;  // Relative to the repository root and normalized
-  Repository repository = 5;  // Metadata about the repository scanned
+  string summary_version = 1;  // Version of the summary format definition
+  string package_name = 2;
+  string package_version = 3;
+  string package_path = 4;  // Relative to the repository root and normalized
+  optional Repository repository = 5;  // Metadata about the repository scanned
   repeated Violation violations = 6;
 }
 
@@ -33,17 +38,10 @@ message Repository {
   optional string commit_id = 2;
 }
 
-enum ConfidenceLevel {
-  CONFIDENCE_LEVEL_UNKNOWN = 0;
-  VIOLATION = 1;
-  MEDIUM_POTENTIAL_VIOLATION = 2;
-  LOW_POTENTIAL_VIOLATION = 3;
-}
-
 message Violation {
-  string category = 1;  // Free form string, but is more of an enum. e.g. all TT violations should be "trusted-types"
+  optional string category = 1;  // Free form string, but is more of an enum. e.g. all TT violations should be "trusted-types"
   string rule_id = 2;  // e.g. "ban-element-innerhtml-assignments"
-  ConfidenceLevel confidence = 3;
+  string confidence = 3;  // UNKNOWN, VIOLATION, MEDIUM_POTENTIAL_VIOLATION, LOW_POTENTIAL_VIOLATION
   Location location = 5;
   optional Exemption exemption = 6;
 }
@@ -65,4 +63,20 @@ enum ExemptionType {
   EXEMPTION_TYPE_UNKOWN = 0;
   ALLOWLISTED = 1;  // Violation is tracked in a safety-web allowlist
   ESLINT_SILENCED = 2;  // Violation is silenced using ESLint comments
+}
+
+message ExtraInformation {
+  repeated Counter counters = 1;
+  repeated File processed_files = 2;
+  repeated File ignored_files = 3;
+}
+
+message Counter {
+  string name = 1;
+  int32 value = 2;
+}
+
+message File {
+  string file_path = 1;
+  optional string comment = 2;
 }

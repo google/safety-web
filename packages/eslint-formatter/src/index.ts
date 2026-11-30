@@ -13,12 +13,7 @@
 // limitations under the License.
 
 import {ESLint, Linter} from 'eslint';
-import {
-  ConfidenceLevel,
-  ExemptionType,
-  PackageSummary,
-  Violation,
-} from '@safety-web/types';
+import {ExemptionType, PackageSummary, Violation} from '@safety-web/types';
 
 const SAFETY_WEB_RULE_NAME = 'safety-web/trusted-types-checks';
 
@@ -60,7 +55,7 @@ function createViolation(
 ): Violation {
   const violation: Violation = {
     ruleId: lintMessage.ruleId || 'UNKNOWN_RULE_ID',
-    confidence: ConfidenceLevel.VIOLATION, // TODO populate from the LintMessage
+    confidence: 'VIOLATION', // TODO populate from the LintMessage
     category: 'TODO',
     location: {
       filePath: path,

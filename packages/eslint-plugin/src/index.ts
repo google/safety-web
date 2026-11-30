@@ -21,3 +21,5 @@ import {trustedTypesChecks} from './trusted_types_checks';
 export const rules = {
   'trusted-types-checks': trustedTypesChecks,
 };
+
+export {statsCollector} from './vendors/tsec/common/third_party/tsetse/util/statistics';
