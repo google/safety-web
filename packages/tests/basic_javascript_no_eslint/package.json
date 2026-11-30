@@ -1,0 +1,29 @@
+{
+  "name": "basic-javascript-no-eslint",
+  "version": "0.0.1",
+  "private": true,
+  "scripts": {
+    "lint": "echo skip lint script for integration test case",
+    "test_runner": "wireit"
+  },
+  "wireit": {
+    "test_runner": {
+      "command": "yarn workspace @safety-web/runner exec -- runner run --rootDir $(pwd) --ignorePrivatePackages=false --outputFile $(pwd)/violations.json && cat $(pwd)/violations.json | jq -e '.packageSummaries[].violations[] | select(.ruleId == \"safety-web/trusted-types-checks/ban-element-innerhtml-assignments\")'",
+      "dependencies": [
+        "../../runner:build"
+      ],
+      "output": [
+        "$(pwd)/violations.json",
+        "$(pwd)/tsconfig.safety-web.json"
+      ],
+      "env": {
+        "SAFETY_WEB_LOG_PATH": "NONE",
+        "TSETSE_STATS_COLLECTION_ENABLED": "true"
+      }
+    }
+  },
+  "devDependencies": {
+    "@safety-web/runner": "workspace:^",
+    "wireit": "^0.14.12"
+  }
+}

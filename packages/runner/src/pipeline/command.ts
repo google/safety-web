@@ -42,11 +42,8 @@ export class CommandRunner {
     }
     this.logger.log(command, {silent: true});
 
-    const shell = this.options ? $(this.options) : $;
-    // Use .pipe to stream the command output to stdout in real time.
-    const output = await shell(templateObj, ...rest)
-      .pipe(process.stdout)
-      .nothrow();
+    const shell = $({nothrow: true, ...this.options});
+    const output = await shell(templateObj, ...rest);
     const textOutput = output.text();
     if (!hasSucceeded(output)) {
       this.logger.log(`Failed! exit code: ${output.exitCode}`);

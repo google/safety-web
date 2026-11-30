@@ -4,7 +4,7 @@
     "messages": [
       {
         "ruleId": "@safety-web/trusted-types-checks",
-        "message": "[ban-element-innerhtml-assignments] Assigning directly to Element#innerHTML can result in XSS vulnerabilities.",
+        "message": "[ban-element-innerhtml-assignments] Assigning directly to Element#innerHTML can result in XSS vulnerabilities. - confidence: VIOLATION",
         "line": 15,
         "column": 1,
         "messageId": "ban_element_innerhtml_assignments",

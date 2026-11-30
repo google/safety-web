@@ -12,30 +12,26 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-import {PackageSummary, Violation} from '@safety-web/types';
+import {PackageSummary, SafetyWebSummary, Violation} from '@safety-web/types';
 import {Repository} from './repository.js';
 import * as path from 'node:path';
+import {Logger} from './logging.js';
 
 export function createSummaries(
   allViolations: Violation[],
   repository: Repository,
-): Set<PackageSummary> {
-  const summaries = new Set<PackageSummary>();
-
+): PackageSummary[] {
+  const summaries = new Array<PackageSummary>();
   for (const pack of repository.packages) {
     const summary: PackageSummary = {
-      summaryVersion: 'TODO-0.0.1',
+      summaryVersion: '0.1.0',
       packageName: pack.name,
       packageVersion: pack.version,
       packagePath: pack.relativePath,
-      repository: {
-        url: repository.url,
-        commitId: repository.commitId,
-      },
       violations: [],
     };
     addViolations(summary, allViolations);
-    summaries.add(summary);
+    summaries.push(summary);
   }
   return summaries;
 }
@@ -49,4 +45,28 @@ function addViolations(summary: PackageSummary, violations: Violation[]) {
   summary.violations = violations.filter((v) =>
     path.normalize(v.location!.filePath).startsWith(packagePath),
   );
+}
+
+export function filterSummary(
+  safetyWebSummary: SafetyWebSummary,
+  packageName: string,
+): SafetyWebSummary | undefined {
+  const summaries = safetyWebSummary.packageSummaries;
+  const pack = [...summaries].filter((s) => s.packageName === packageName);
+  if (pack.length === 0) {
+    Logger.error(
+      `Error while filtering summary for package ${packageName}. Package could not be found. Found packages: ${String([...summaries].map((s) => s.packageName))}`,
+    );
+    return undefined;
+  }
+  if (pack.length > 1) {
+    Logger.error(
+      `Error while filtering summary for package ${packageName}. Several packages with the same name found.`,
+    );
+    return undefined;
+  }
+  return {
+    packageSummaries: [pack[0]],
+    extraInformation: safetyWebSummary.extraInformation,
+  };
 }

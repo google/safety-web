@@ -38,32 +38,39 @@ import {Rule as banWorkerImportscripts} from './vendors/tsec/common/rules/dom_se
 import {Rule as banLegacyConversions} from './vendors/tsec/common/rules/unsafe/ban_legacy_conversions';
 import {Rule as banReviewedConversions} from './vendors/tsec/common/rules/unsafe/ban_reviewed_conversions';
 
+import {Confidence} from './vendors/tsec/common/third_party/tsetse/util/confidence';
+import {ConfidenceLevel} from '@safety-web/types/confidence';
+
+// Keep in sync with packages/runner/src/violation.ts
+const DEFAULT_MESSAGE_FORMAT =
+  '{{ tsetseMessage }} - confidence: {{ confidence }}';
+
 export const messageIdMap = {
-  ban_base_href_assignments: '{{ tsetseMessage }}',
-  ban_document_execcommand: '{{ tsetseMessage }}',
-  ban_document_write_calls: '{{ tsetseMessage }}',
-  ban_document_writeln_calls: '{{ tsetseMessage }}',
-  ban_domparser_parsefromstring: '{{ tsetseMessage }}',
-  ban_element_innerhtml_assignments: '{{ tsetseMessage }}',
-  ban_element_insertadjacenthtml: '{{ tsetseMessage }}',
-  ban_element_outerhtml_assignments: '{{ tsetseMessage }}',
-  ban_element_setattribute: '{{ tsetseMessage }}',
-  ban_eval_calls: '{{ tsetseMessage }}',
-  ban_function_calls: '{{ tsetseMessage }}',
-  ban_iframe_srcdoc_assignments: '{{ tsetseMessage }}',
-  ban_object_data_assignments: '{{ tsetseMessage }}',
-  ban_range_createcontextualfragment: '{{ tsetseMessage }}',
-  ban_script_appendchild_calls: '{{ tsetseMessage }}',
-  ban_script_content_assignments: '{{ tsetseMessage }}',
-  ban_script_src_assignments: '{{ tsetseMessage }}',
-  ban_serviceworkercontainer_register: '{{ tsetseMessage }}',
-  ban_shared_worker_calls: '{{ tsetseMessage }}',
-  ban_trustedtypes_createpolicy: '{{ tsetseMessage }}',
-  ban_window_stringfunctiondef: '{{ tsetseMessage }}',
-  ban_worker_calls: '{{ tsetseMessage }}',
-  ban_worker_importscripts: '{{ tsetseMessage }}',
-  ban_legacy_conversions: '{{ tsetseMessage }}',
-  ban_reviewed_conversions: '{{ tsetseMessage }}',
+  ban_base_href_assignments: DEFAULT_MESSAGE_FORMAT,
+  ban_document_execcommand: DEFAULT_MESSAGE_FORMAT,
+  ban_document_write_calls: DEFAULT_MESSAGE_FORMAT,
+  ban_document_writeln_calls: DEFAULT_MESSAGE_FORMAT,
+  ban_domparser_parsefromstring: DEFAULT_MESSAGE_FORMAT,
+  ban_element_innerhtml_assignments: DEFAULT_MESSAGE_FORMAT,
+  ban_element_insertadjacenthtml: DEFAULT_MESSAGE_FORMAT,
+  ban_element_outerhtml_assignments: DEFAULT_MESSAGE_FORMAT,
+  ban_element_setattribute: DEFAULT_MESSAGE_FORMAT,
+  ban_eval_calls: DEFAULT_MESSAGE_FORMAT,
+  ban_function_calls: DEFAULT_MESSAGE_FORMAT,
+  ban_iframe_srcdoc_assignments: DEFAULT_MESSAGE_FORMAT,
+  ban_object_data_assignments: DEFAULT_MESSAGE_FORMAT,
+  ban_range_createcontextualfragment: DEFAULT_MESSAGE_FORMAT,
+  ban_script_appendchild_calls: DEFAULT_MESSAGE_FORMAT,
+  ban_script_content_assignments: DEFAULT_MESSAGE_FORMAT,
+  ban_script_src_assignments: DEFAULT_MESSAGE_FORMAT,
+  ban_serviceworkercontainer_register: DEFAULT_MESSAGE_FORMAT,
+  ban_shared_worker_calls: DEFAULT_MESSAGE_FORMAT,
+  ban_trustedtypes_createpolicy: DEFAULT_MESSAGE_FORMAT,
+  ban_window_stringfunctiondef: DEFAULT_MESSAGE_FORMAT,
+  ban_worker_calls: DEFAULT_MESSAGE_FORMAT,
+  ban_worker_importscripts: DEFAULT_MESSAGE_FORMAT,
+  ban_legacy_conversions: DEFAULT_MESSAGE_FORMAT,
+  ban_reviewed_conversions: DEFAULT_MESSAGE_FORMAT,
 };
 
 export type TrustedTypeCheckMessageId = keyof typeof messageIdMap;
@@ -116,4 +123,20 @@ export function tsetseMessageToMessageId(
     return ruleNameToMessageIdMap.get(match[1]);
   }
   return undefined;
+}
+
+export function tsetseToSafetyWebConfidence(
+  tsetseConfidence: Confidence,
+): ConfidenceLevel {
+  switch (tsetseConfidence) {
+    case Confidence.HIGH_CONFIDENCE_EXACT:
+    case Confidence.HIGH_CONFIDENCE_EXTENDS:
+      return 'VIOLATION';
+    case Confidence.MEDIUM_CONFIDENCE:
+      return 'MEDIUM_POTENTIAL_VIOLATION';
+    case Confidence.LOW_CONFIDENCE:
+      return 'LOW_POTENTIAL_VIOLATION';
+    case Confidence.NA_CONFIDENCE:
+      return 'UNKNOWN';
+  }
 }

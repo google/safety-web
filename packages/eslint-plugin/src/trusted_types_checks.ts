@@ -16,12 +16,17 @@ import {ESLintUtils} from '@typescript-eslint/utils';
 import {getConfiguredChecker} from './vendors/tsec/common/configured_checker';
 import {Checker} from './vendors/tsec/common/third_party/tsetse/checker';
 import * as ts from 'typescript';
-import {tsetseMessageToMessageId, messageIdMap} from './tsetse_compat';
+import {
+  tsetseMessageToMessageId,
+  messageIdMap,
+  tsetseToSafetyWebConfidence,
+} from './tsetse_compat';
 import debug from 'debug';
 import {Logger} from './logging.js';
+import {Confidence} from './vendors/tsec/common/third_party/tsetse/util/confidence';
 
 const logDebug = debug('safety-web:trusted_types_checks');
-
+const CONFIDENCE_THRESHOLD = Confidence.MEDIUM_CONFIDENCE;
 const createRule = ESLintUtils.RuleCreator<{
   recommended: boolean;
 }>(() => 'safety-web');
@@ -67,6 +72,7 @@ export const trustedTypesChecks = createRule({
         getConfiguredChecker(
           parserServices.program,
           ts.createCompilerHost(parserServices.program.getCompilerOptions()),
+          CONFIDENCE_THRESHOLD,
         ).checker,
       );
       logDebugNewProgram(context.filename, programForCurrentFile);
@@ -78,8 +84,17 @@ export const trustedTypesChecks = createRule({
         const rootNode = parserServices.esTreeNodeToTSNodeMap.get(node);
 
         // Run all enabled checks
-        const {failures} = checker.execute(rootNode, true);
+        const {failures, silencedFailures} = checker.execute(rootNode, true);
 
+        // TODO(neuracr): diasble tsetse allowlists in safety-web alltogether.
+        const exemptedFailures = silencedFailures.filter((f) =>
+          f.getSilenceReasons()?.some((r) => r.reason === 'EXEMPTED'),
+        );
+        if (exemptedFailures.length !== 0) {
+          throw new Error(
+            'Found exempted violation using tstse allowlists. Violations should be silenced with ESLint comments when using safety-web.',
+          );
+        }
         // Report the detected errors
         for (const failure of failures) {
           const diagnostic = failure.toDiagnostic();
@@ -104,6 +119,7 @@ export const trustedTypesChecks = createRule({
               ) || 'unknown_rule_triggered',
             data: {
               tsetseMessage: diagnostic.messageText,
+              confidence: tsetseToSafetyWebConfidence(failure.getConfidence()),
             },
           });
         }

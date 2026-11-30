@@ -1,6 +1,6 @@
 {
   "name": "@safety-web/eslint-formatter",
-  "version": "0.3.1",
+  "version": "0.4.0-alpha.14",
   "license": "Apache-2.0",
   "author": "Google ISE Web Team",
   "repository": "https://github.com/google/safety-web",
@@ -13,10 +13,10 @@
     "node": "^20.11.0 || >21.2.0"
   },
   "scripts": {
+    "build:legacy": "tsc -b ./tsconfig.json",
     "build": "wireit",
-    "lint": "eslint .",
-    "test": "SAFETY_WEB_LOG_PATH=NONE mocha",
-    "test:watch": "SAFETY_WEB_LOG_PATH=NONE mocha -r ts-node/register --watch --watch-files src/**/*.ts,test/**/*.ts"
+    "lint": "wireit",
+    "test": "wireit"
   },
   "wireit": {
     "build": {
@@ -27,22 +27,41 @@
         "test/**/*.ts",
         "tsconfig.json"
       ],
+      "dependencies": [
+        "../types:build"
+      ],
       "output": [
         "lib/**"
+      ]
+    },
+    "lint": {
+      "command": "eslint .",
+      "files": [
+        "src/**/*.ts",
+        "test/**/*.ts"
+      ]
+    },
+    "test": {
+      "command": "SAFETY_WEB_LOG_PATH=NONE mocha -r ts-node/register",
+      "files": [
+        "test/**/*.ts"
+      ],
+      "dependencies": [
+        "../types:build"
       ]
     }
   },
   "dependencies": {
     "@safety-web/types": "workspace:^",
     "debug": "^4.3.6",
-    "eslint": "^8.56.0 <9.0.0",
-    "typescript": "^5.5.0"
+    "eslint": "^8.57.0 || ^9.0.0",
+    "typescript": "^5.8.3 <6.0.0"
   },
   "devDependencies": {
     "@types/chai": "^4.3.16",
     "@types/debug": "^4.1.12",
     "@types/mocha": "^10.0.7",
-    "@types/node": "^20.14.9",
+    "@types/node": "^22.1.0",
     "chai": "^5.1.1",
     "mocha": "^10.6.0",
     "ts-node": "^10.9.2",

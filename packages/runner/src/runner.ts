@@ -18,12 +18,12 @@ import * as nodePath from 'node:path';
 import * as fs from 'fs/promises';
 import {generateESLintOptions} from './eslint_config.js';
 import {generateTSConfig} from './ts_config.js';
-import {PackageSummary} from '@safety-web/types';
+import {PackageSummary, ExtraInformation, SafetyWebSummary} from '@safety-web/types';
 import {createSummaries} from './summary.js';
 import {crawl} from './repository.js';
 import {createViolations} from './violation.js';
 import {Logger} from './logging.js';
-
+import {statsCollector} from '@safety-web/eslint-plugin';
 export const SAFETY_WEB_TSCONFIG_FILENAME = 'tsconfig.safety-web.json';
 
 async function resolvePath(path: string): Promise<string | undefined> {
@@ -41,10 +41,18 @@ async function writeConfig(tsconfig: object, path: string) {
   await fs.writeFile(path, JSON.stringify(tsconfig, null, 2));
 }
 
+/**
+ * Scan a repository with the safety-web eslint plugin.
+ * @param rootDir root of the repository
+ * @param processPrivatePackages to include summaries for private packages
+ * @param useDefaultTSConfig true to use the tsconfig from the package. False to create a synthetic tsconfig.
+ * @returns
+ */
 export async function run(
   rootDir: string,
+  processPrivatePackages: boolean,
   useDefaultTSConfig = false,
-): Promise<Set<PackageSummary>> {
+): Promise<SafetyWebSummary> {
   const resolvedRootDir = await resolvePath(rootDir);
   if (resolvedRootDir === undefined) {
     throw new Error('Could not resolve the root directory. Aborting...');
@@ -67,13 +75,30 @@ export async function run(
   );
 
   const eslint = new ESLint(options);
-  const packages = await crawl(resolvedRootDir);
-  const repository = {
-    url: 'TODO',
-    commitId: 'TODO',
-    packages,
-  };
+  const packages = await crawl(resolvedRootDir, processPrivatePackages);
+
+  const repository = {packages};
   const results = await eslint.lintFiles(['**/*.js', '**/*.ts']);
   const violations = createViolations(results, resolvedRootDir);
-  return createSummaries(violations, repository);
+  const packageSummaries = createSummaries(violations, repository);
+  return {packageSummaries, extraInformation: buildExtraInfo()};
+}
+
+function buildExtraInfo(): ExtraInformation {
+  const counters = [];
+  console.log(statsCollector.getAllCounters());
+  for (const [key, value] of statsCollector.getAllCounters().entries()) {
+    counters.push({
+      name: key,
+      value,
+    });
+  }
+  const processedFiles = [];
+  for (const file of statsCollector.getProcessedFiles()) {
+    processedFiles.push({
+      filePath: file,
+    });
+  }
+  // const ignoredFiles = statsCollector.getIgnoredFiles();
+  return {counters, processedFiles, ignoredFiles: []};
 }

@@ -5,7 +5,8 @@
     "target": "ES2020",
     "outDir": "bin",
     "sourceMap": true,
-    "strict": true
+    "strict": true,
+    "declaration": true,
   },
   "include": ["src/**/*.ts", "test/**/*.ts"]
 }

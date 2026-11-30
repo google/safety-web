@@ -12,6 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+import * as crypto from 'node:crypto';
 import * as nodePath from 'node:path';
 import {PackageJson} from './typing.js';
 import {Reader} from './reader.js';
@@ -58,7 +59,7 @@ function buildSafeInstallEnv(): NodeJS.ProcessEnv {
     npm_config_ignore_scripts: 'true',
     YARN_ENABLE_SCRIPTS: 'false',
     YARN_IGNORE_PATH: 'true',
-    YARN_RC_FILENAME: '.safety-web-empty-yarnrc.yml',
+    YARN_RC_FILENAME: `.safety-web-empty-${crypto.randomUUID()}.yml`,
     YARN_NODE_LINKER: 'node-modules',
   };
 }

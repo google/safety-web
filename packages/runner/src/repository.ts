@@ -38,12 +38,15 @@ interface PackageJson {
 }
 
 export interface Repository {
-  url: string;
+  url?: string;
   commitId?: string;
   packages: Set<Package>;
 }
 
-export async function crawl(repoRootDir: string): Promise<Set<Package>> {
+export async function crawl(
+  repoRootDir: string,
+  processPrivatePackages: boolean,
+): Promise<Set<Package>> {
   Logger.debug(`Crawling from "${repoRootDir}"`);
   const directories: string[] = [repoRootDir];
   const packages = new Set<Package>();
@@ -61,7 +64,7 @@ export async function crawl(repoRootDir: string): Promise<Set<Package>> {
               nodePath.resolve(entry.parentPath, 'package.json'),
             );
             if (packageJson !== undefined && packageJson !== null) {
-              if (!packageJson.private) {
+              if (processPrivatePackages || !packageJson.private) {
                 Logger.debug(`Found package at "${dir}"`);
                 packages.add({
                   name: packageJson.name ?? '__NAME_NOT_FOUND__',

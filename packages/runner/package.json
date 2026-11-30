@@ -1,6 +1,6 @@
 {
   "name": "@safety-web/runner",
-  "version": "0.3.1",
+  "version": "0.4.0-alpha.14",
   "type": "module",
   "license": "Apache-2.0",
   "author": "Google ISE Web Team",
@@ -9,31 +9,36 @@
     "@safety-web/eslint-formatter": "workspace:^",
     "@safety-web/eslint-plugin": "workspace:^",
     "@safety-web/types": "workspace:^",
+    "@typescript-eslint/parser": "^8.41.0",
     "debug": "^4.3.6",
     "eslint": "^9.6.0",
     "semver": "^7.6.3",
-    "typescript-eslint": "^8.0.0",
+    "typescript-eslint": "^8.41.0",
     "winston": "^3.17.0",
     "yargs": "^17.7.2",
     "zx": "^8.1.4"
   },
   "bin": {
     "pipeline": "./bin/src/pipeline/pipeline.js",
-    "runner": "./bin/src/index.js"
+    "runner": "./bin/src/runner_bin.js"
   },
+  "main": "./bin/src/index.js",
   "engines": {
     "node": "^20.11.0 || >21.2.0"
   },
+  "files": [
+    "bin/src/**",
+    "src/**"
+  ],
   "scripts": {
     "build": "wireit",
     "build:watch": "tsc --watch",
-    "lint": "eslint .",
-    "test": "SAFETY_WEB_LOG_PATH=NONE mocha test/**/*.ts",
-    "test:watch": "SAFETY_WEB_LOG_PATH=NONE mocha -r ts-node/register --watch --watch-files src/**/*.ts,test/**/*.ts"
+    "lint": "wireit",
+    "test": "wireit"
   },
   "wireit": {
     "build": {
-      "command": "tsc -b ./tsconfig.json",
+      "command": "tsc -b ./tsconfig.json && chmod +x ./bin/src/index.js && chmod +x ./bin/src/pipeline/pipeline.js",
       "clean": "if-file-deleted",
       "files": [
         "src/**/*.ts",
@@ -46,6 +51,23 @@
       "dependencies": [
         "../eslint-plugin:build",
         "../types:build"
+      ]
+    },
+    "lint": {
+      "command": "eslint .",
+      "files": [
+        "src/**/*.ts",
+        "test/**/*.ts"
+      ]
+    },
+    "test": {
+      "command": "SAFETY_WEB_LOG_PATH=NONE mocha -r ts-node/register",
+      "files": [
+        "test/**/*.ts"
+      ],
+      "dependencies": [
+        "../types:build",
+        "../eslint-plugin:build"
       ]
     }
   },
@@ -63,6 +85,6 @@
     "minimist": "^1.2.8",
     "mocha": "^10.7.3",
     "ts-node": "^10.9.2",
-    "typescript": "^5.5.4"
+    "typescript": "^5.8.3"
   }
 }

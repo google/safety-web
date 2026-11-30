@@ -33,10 +33,11 @@
   },
   "devDependencies": {
     "@safety-web/eslint-plugin": "workspace:^",
+    "@typescript-eslint/eslint-plugin": "^8.41.0",
     "eslint": "^8.0.0",
     "expect-violations": "workspace:^",
-    "typescript": "^5.5.0",
-    "typescript-eslint": "^8.0.0",
+    "typescript": "^5.8.3",
+    "typescript-eslint": "^8.41.0",
     "wireit": "^0.14.12"
   }
 }

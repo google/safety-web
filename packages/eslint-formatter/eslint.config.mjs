@@ -39,7 +39,7 @@ export default tseslint.config(
     files: ['**/*.ts'],
   },
   {
-    ignores: ['**/*.js', '**/*.mjs', 'lib/', 'node_modules/', '.mocharc.cjs'],
+    ignores: ['**/*.js', '**/*.mjs', 'lib/', 'node_modules/', '.mocharc.cjs', '.wireit/'],
   },
   eslintPluginPrettierRecommended,
 );

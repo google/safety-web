@@ -257,8 +257,8 @@ describe('installRepository security', () => {
       expect(recorded.env['npm_config_ignore_scripts']).to.equal('true');
       expect(recorded.env['YARN_ENABLE_SCRIPTS']).to.equal('false');
       expect(recorded.env['YARN_IGNORE_PATH']).to.equal('true');
-      expect(recorded.env['YARN_RC_FILENAME']).to.equal(
-        '.safety-web-empty-yarnrc.yml',
+      expect(recorded.env['YARN_RC_FILENAME']).to.match(
+        /^\.safety-web-empty-[0-9a-f-]{36}\.yml$/,
       );
       expect(recorded.env['YARN_NODE_LINKER']).to.equal('node-modules');
       expect(recorded.env['COREPACK_ENABLE_AUTO_PIN']).to.equal('0');
